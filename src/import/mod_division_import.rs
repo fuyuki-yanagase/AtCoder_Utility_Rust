@@ -110,8 +110,8 @@ macro_rules! global_io_methods {
 // ======================================================================================
 // ======================================================================================
 // ======================================================================================
-// Library URL : https://fuyuki-connect.net/libraries/rust/4f9d7e5464c603cf/src/mod_division.rs
-// Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Rust/blob/fb6f94b1d523ce47f174b8f69c53a8d0a8698fa5/src/mod_division.rs
+// Library URL : https://fuyuki-connect.net/libraries/rust/9a4fd5b0ec3e19b5/src/mod_division.rs
+// Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Rust/blob/621a88eeea77c8d8aaccdb3bafe1e99b3dec5d1c/src/mod_division.rs
 
 /// 負の値にも対応して, 0以上modulus未満に正規化
 #[inline(always)]

@@ -110,7 +110,8 @@ macro_rules! global_io_methods {
 // ======================================================================================
 // ======================================================================================
 // ======================================================================================
-// Library URL : https://fuyuki-connect.net/libraries/rust/src/red_black_sorted_map_fast.rs
+// Library URL : https://fuyuki-connect.net/libraries/rust/9a4fd5b0ec3e19b5/src/red_black_sorted_map_fast.rs
+// Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Rust/blob/621a88eeea77c8d8aaccdb3bafe1e99b3dec5d1c/src/red_black_sorted_map_fast.rs
 
 /// 添字0は黒・部分木サイズ0の番兵。公開するスロット数には含まない。
 const RB_MAP_FAST_NIL: usize = 0;

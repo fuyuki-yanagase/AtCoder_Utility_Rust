@@ -110,7 +110,8 @@ macro_rules! global_io_methods {
 // ======================================================================================
 // ======================================================================================
 // ======================================================================================
-// Library URL : https://fuyuki-connect.net/libraries/rust/src/red_black_multi_set_fast.rs
+// Library URL : https://fuyuki-connect.net/libraries/rust/9a4fd5b0ec3e19b5/src/red_black_multi_set_fast.rs
+// Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Rust/blob/621a88eeea77c8d8aaccdb3bafe1e99b3dec5d1c/src/red_black_multi_set_fast.rs
 
 /// 添字0は、黒で部分木サイズが0の番兵。使用中・空きスロットのどちらにも数えない。
 const RB_FAST_NIL: usize = 0;

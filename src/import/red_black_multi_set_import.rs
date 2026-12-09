@@ -110,8 +110,8 @@ macro_rules! global_io_methods {
 // ======================================================================================
 // ======================================================================================
 // ======================================================================================
-// Library URL : https://fuyuki-connect.net/libraries/rust/4f9d7e5464c603cf/src/red_black_multi_set.rs
-// Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Rust/blob/fb6f94b1d523ce47f174b8f69c53a8d0a8698fa5/src/red_black_multi_set.rs
+// Library URL : https://fuyuki-connect.net/libraries/rust/9a4fd5b0ec3e19b5/src/red_black_multi_set.rs
+// Library URL : https://github.com/fuyuki-yanagase/AtCoder_Utility_Rust/blob/621a88eeea77c8d8aaccdb3bafe1e99b3dec5d1c/src/red_black_multi_set.rs
 
 /// ノードが存在しないことを表す添字
 /// Vecの通常の添字として usize::MAX は使われないはず
