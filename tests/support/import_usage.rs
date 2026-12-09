@@ -134,3 +134,30 @@ fn wavelet_matrix_dynamic_import_updates_and_queries() {
     assert_eq!(wm.kth_largest_with_index(0, 3, 1), Some((9, 2)));
     assert_eq!(wm.range_freq(0, 3, -1, 9), 1);
 }
+#[test]
+fn red_black_multi_set_fast_import_preserves_rank_and_slot_reuse() {
+    use super::red_black_multi_set_fast_import::OrdRBTreeMultiSetFast;
+    let mut tree = OrdRBTreeMultiSetFast::new();
+    tree.add_count(5, 2);
+    tree.add(1);
+    tree.add(3);
+    assert_eq!(tree.index_range_of(&5), Some((2, 4)));
+    assert!(tree.remove_all(&3));
+    tree.add(4);
+    assert_eq!(tree.slot_count(), 3);
+    assert_eq!(tree.keys(), [&1, &4, &5, &5]);
+}
+
+#[test]
+fn red_black_sorted_map_fast_import_preserves_rank_and_owned_values() {
+    use super::red_black_sorted_map_fast_import::OrdRBTreeMapFast;
+    let mut map = OrdRBTreeMapFast::new();
+    map.add(4, String::from("four"));
+    map.add(2, String::from("two"));
+    assert_eq!(map.insert(4, String::from("FOUR")).as_deref(), Some("four"));
+    assert_eq!(map.index_of(&4), Some(1));
+    assert!(map.remove(&2));
+    map.get_or_insert_with(1, || String::from("one"));
+    assert_eq!(map.get_at(0).map(|(k, v)| (*k, v.as_str())), Some((1, "one")));
+    assert_eq!(map.slot_count(), 2);
+}

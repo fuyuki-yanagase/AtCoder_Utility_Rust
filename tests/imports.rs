@@ -43,6 +43,9 @@ mod lower_bound_import;
 #[path = "../src/import/matrix_import.rs"]
 mod matrix_import;
 
+#[path = "../src/import/maximum_flow_import.rs"]
+mod maximum_flow_import;
+
 #[path = "../src/import/mod_division_import.rs"]
 mod mod_division_import;
 
@@ -64,8 +67,14 @@ mod priority_queue_import;
 #[path = "../src/import/red_black_multi_set_import.rs"]
 mod red_black_multi_set_import;
 
+#[path = "../src/import/red_black_multi_set_fast_import.rs"]
+mod red_black_multi_set_fast_import;
+
 #[path = "../src/import/red_black_sorted_map_import.rs"]
 mod red_black_sorted_map_import;
+
+#[path = "../src/import/red_black_sorted_map_fast_import.rs"]
+mod red_black_sorted_map_fast_import;
 
 #[path = "../src/import/rerooting_zenhouigi_dp_import.rs"]
 mod rerooting_zenhouigi_dp_import;

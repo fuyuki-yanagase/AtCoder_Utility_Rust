@@ -75,6 +75,7 @@ const LINF: i64 = (1_i64 << 61) - 1;
 const UINF: usize = (1_usize << 61) - 1;
 
 use std::process::{Command, Stdio};
+use utility_rust::in_out::global_io::{fs, out};
 use utility_rust::in_out::{FastScanner, FastWriter};
 
 const CHILD_MODE: &str = "UTILITY_RUST_IO_TEST_MODE";
@@ -83,6 +84,13 @@ const CHILD_MODE: &str = "UTILITY_RUST_IO_TEST_MODE";
 fn perform_io(mode: &str) {
     println!("IO_RESULT");
     std::io::stdout().flush().unwrap();
+    if mode == "global" {
+        let [left, right] = fs.readlongarray();
+        out.writeline(left + right);
+        out.writelist(&read_global_pair());
+        out.flush();
+        return;
+    }
     let mut scanner = if mode == "interactive" { FastScanner::new_interactive() } else { FastScanner::new() };
     let mut output = FastWriter::new();
     if mode == "interactive" {
@@ -107,6 +115,9 @@ fn perform_io(mode: &str) {
         output.writeiter_sep([8, 9], ":");
     }
     output.flush();
+}
+fn read_global_pair() -> [i32; 2] {
+    fs.readintarray()
 }
 fn run_child(mode: &str, input: &str) -> String {
     // testハーネス内では専用のignoredテストを実行し、通常実行ではmainが処理する。
@@ -143,6 +154,10 @@ fn main() {
 #[test]
 fn usage_example() {
     example();
+}
+#[test]
+fn global_io_shared_between_functions() {
+    assert_eq!(run_child("global", "100 -27\n6 8"), "73\n6 8\n");
 }
 #[test]
 fn batch_scanner_and_writer() {

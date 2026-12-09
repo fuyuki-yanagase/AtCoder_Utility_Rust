@@ -36,6 +36,26 @@ cargo run --bin _rust_import --locked -- --check
 
 `tests/imports.rs`は全生成ファイルを独立したモジュールとしてCargoへ登録します。既存のrust-analyzer設定で解析でき、通常の`cargo test --all-targets --locked`でも全件をコンパイルします。依存展開が必要なAPIの動作は`tests/support/import_usage.rs`で検証します。
 
+## グローバル入出力
+
+`use utility_rust::in_out::global_io::{fs, out};` を追加すると、標準入出力を同じスレッド内の関数で共有できます。`in_out_import.rs` をコピペした場合は `use global_io::{fs, out};` と書きます。
+
+```rust
+use utility_rust::in_out::global_io::{fs, out};
+
+fn main() {
+    solve();
+    out.flush();
+}
+
+fn solve() {
+    let [a, b] = fs.readlongarray();
+    out.writeline(a + b);
+}
+```
+
+共通ヘッダーには転送用のマクロを置き、入出力バッファは `in_out::global_io` で初回利用時に作ります。
+
 ## ModInt
 
 `ModInt998` と `ModInt107` は、それぞれ法998244353と1000000007の型別名です。素数の法で繰り返し順列・組合せを求める場合は `Combinatorics::<MOD>::new(max_n)` で前計算し、`factorial`・`permutation`・`combination` を使います。前計算の上限は法未満です。
@@ -99,6 +119,35 @@ assert_eq!(wm.kth_largest_with_index(0, 3, 0), Some((7, 1)));
 構築はO(N log N)時間・空間、Q回の区間結合は合計O((N log N + Q) α(N))時間（コールバックの処理時間を除く）。上位段は負のサイズと親をisizeの1配列へ格納します。64ビット環境・N=500000では、下位の既存UnionFindを含む内部要素は約76MiBです。入力範囲は結合開始前に検証します。
 
 `cargo test --bin union_find_test --locked` で使用例・サンプル・独立した愚直解との比較を検証し、`cargo test --release --bin union_find_test --locked maximum_constraints -- --ignored` で最大制約を検証できます。
+
+## 赤黒木 MultiSet 高速版
+
+`red_black_multi_set_fast::OrdRBTreeMultiSetFast<T>` は、既存の赤黒木 MultiSet と同じ操作を提供します。比較関数を指定する場合は `RBTreeMultiSetFast::with_compare` を使います。回転が影響するノードだけで部分木の集計を更新し、同じキーが占める順位区間を1回の探索で取得します。
+
+```rust
+use utility_rust::red_black_multi_set_fast::OrdRBTreeMultiSetFast;
+
+let mut values = OrdRBTreeMultiSetFast::new();
+values.add(1);
+values.add_count(5, 2);
+assert_eq!(values.index_range_of(&5), Some((1, 3)));
+```
+
+コピペ用は `src/import/red_black_multi_set_fast_import.rs` です。リポジトリ直下で `cargo run --manifest-path Utility_Rust/Cargo.toml --release --locked --bin red_black_multi_set_fast_test -- --bench` を実行すると、同じ操作列で既存版と比較できます。
+
+## 赤黒木 SortedMap 高速版
+
+`red_black_sorted_map_fast::OrdRBTreeMapFast<K, V>` は、既存の SortedMap と同じ操作を提供します。`insert` は旧値を返し、`get_or_insert_with` はキーがないときだけ値を生成します。順位や範囲の操作も使えます。
+
+```rust
+use utility_rust::red_black_sorted_map_fast::OrdRBTreeMapFast;
+
+let mut map = OrdRBTreeMapFast::new();
+*map.get_or_insert(5, 0) += 1;
+assert_eq!(map.get_at(0), Some((&5, &1)));
+```
+
+コピペ用は `src/import/red_black_sorted_map_fast_import.rs` です。リポジトリ直下の `cargo run --manifest-path Utility_Rust/Cargo.toml --release --locked --bin red_black_sorted_map_fast_test -- --bench` で既存版と比較できます。
 
 ## Treap
 

@@ -79,6 +79,24 @@ const L1018: i64 = 1_000_000_000_000_000_000_i64;
 const IINF: i32 = (1_i32 << 29) - 1;
 const LINF: i64 = (1_i64 << 61) - 1;
 const UINF: usize = (1_usize << 61) - 1;
+const KINBO4: [(usize, usize); 4] = [(!0, 0), (0, 1), (1, 0), (0, !0)];
+const KINBO8: [(usize, usize); 8] = [(!0, 0), (!0, 1), (0, 1), (1, 1), (1, 0), (1, !0), (0, !0), (!0, !0)];
+
+// 1回の呼び出しにつき1回だけバッファを借り、処理は既存の実装に任せる。
+// 型引数や定数引数がある場合は、メソッド名の後ろの [ ] に書く。
+macro_rules! global_io_methods {
+    ($storage:ident; $(
+        fn $method:ident $([ $($generic:tt)* ])?
+            ($($arg:ident: $arg_type:ty),*) $(-> $result:ty)?;
+    )*) => {
+        $(
+            #[inline]
+            pub fn $method $(< $($generic)* >)? (&self $(, $arg: $arg_type)*) $(-> $result)? {
+                $storage.with_borrow_mut(|buffer| buffer.$method($($arg),*))
+            }
+        )*
+    };
+}
 
 // ======================================================================================
 // ======================================================================================
@@ -584,6 +602,29 @@ impl FastScanner {
     pub fn readusizet4(&mut self) -> (usize, usize, usize, usize) {
         return (self.readusize(), self.readusize(), self.readusize(), self.readusize());
     } // end of readusizet4
+
+    /// 固定長配列で読み込み
+    /// let [a, b] = fs.readintarray();
+    #[inline]
+    pub fn readintarray<const N: usize>(&mut self) -> [i32; N] {
+        std::array::from_fn(|_| self.readint())
+    }
+    #[inline]
+    pub fn readlongarray<const N: usize>(&mut self) -> [i64; N] {
+        std::array::from_fn(|_| self.readlong())
+    }
+    #[inline]
+    pub fn readi128array<const N: usize>(&mut self) -> [i128; N] {
+        std::array::from_fn(|_| self.readi128())
+    }
+    #[inline]
+    pub fn readusizearray<const N: usize>(&mut self) -> [usize; N] {
+        std::array::from_fn(|_| self.readusize())
+    }
+    #[inline]
+    pub fn readdoublearray<const N: usize>(&mut self) -> [f64; N] {
+        std::array::from_fn(|_| self.readdouble())
+    }
 } // end of FastScanner
 
 /// 高速標準出力
@@ -703,3 +744,101 @@ impl FastWriter {
         self.writer.flush().unwrap();
     } // end of flush
 } // end of FastWriter
+
+/// 標準入出力を共有する。必要なファイルで global_io::{fs, out} を読み込む。
+pub mod global_io {
+    use super::{FastScanner, FastWriter};
+    use std::fmt::{Debug, Display};
+
+    // 実際の入出力バッファをスレッド内で共有する。最初に使ったときに初期化する。
+    std::thread_local! {
+        static GLOBAL_SCANNER: std::cell::RefCell<FastScanner> =
+            std::cell::RefCell::new(if INTERACTIVE {
+                FastScanner::new_interactive()
+            } else {
+                FastScanner::new()
+            });
+
+        static GLOBAL_WRITER: std::cell::RefCell<FastWriter> =
+            std::cell::RefCell::new(FastWriter::new());
+    }
+
+    // 実体を持たないラッパー
+    pub struct GlobalFastScanner;
+    pub struct GlobalFastWriter;
+
+    impl GlobalFastScanner {
+        global_io_methods! {
+            GLOBAL_SCANNER;
+            fn refill() -> bool;
+            fn skip_blanks();
+            fn skip_blanks_interactive();
+
+            fn readint() -> i32;
+            fn readlong() -> i64;
+            fn readi128() -> i128;
+            fn readuint() -> u32;
+            fn readulong() -> u64;
+            fn readu128() -> u128;
+            fn readusize() -> usize;
+            fn readdouble() -> f64;
+            fn read() -> String;
+
+            fn readints(n: usize) -> Vec<i32>;
+            fn readlongs(n: usize) -> Vec<i64>;
+            fn readi128s(n: usize) -> Vec<i128>;
+            fn readuints(n: usize) -> Vec<u32>;
+            fn readulongs(n: usize) -> Vec<u64>;
+            fn readu128s(n: usize) -> Vec<u128>;
+            fn readusizes(n: usize) -> Vec<usize>;
+            fn readdoubles(n: usize) -> Vec<f64>;
+
+            fn readintswith(n: usize, diff: i32, padding_left: usize, padding_right: usize, padding_value: i32) -> Vec<i32>;
+            fn readlongswith(n: usize, diff: i64, padding_left: usize, padding_right: usize, padding_value: i64) -> Vec<i64>;
+            fn readi128swith(n: usize, diff: i128, padding_left: usize, padding_right: usize, padding_value: i128) -> Vec<i128>;
+            fn readuintswith(n: usize, diff: i32, padding_left: usize, padding_right: usize, padding_value: u32) -> Vec<u32>;
+            fn readulongswith(n: usize, diff: i64, padding_left: usize, padding_right: usize, padding_value: u64) -> Vec<u64>;
+            fn readu128swith(n: usize, diff: i128, padding_left: usize, padding_right: usize, padding_value: u128) -> Vec<u128>;
+            fn readusizeswith(n: usize, diff: isize, padding_left: usize, padding_right: usize, padding_value: usize) -> Vec<usize>;
+            fn readdoubleswith(n: usize, diff: f64, padding_left: usize, padding_right: usize, padding_value: f64) -> Vec<f64>;
+
+            fn reads(n: usize) -> Vec<String>;
+            fn readbytes() -> Vec<u8>;
+            fn readbyteswith(diff: i8, padding_left: usize, padding_right: usize, padding_value: u8) -> Vec<u8>;
+            fn readbytess(n: usize) -> Vec<Vec<u8>>;
+
+            fn readintarray[const N: usize]() -> [i32; N];
+            fn readlongarray[const N: usize]() -> [i64; N];
+            fn readi128array[const N: usize]() -> [i128; N];
+            fn readusizearray[const N: usize]() -> [usize; N];
+            fn readdoublearray[const N: usize]() -> [f64; N];
+        }
+    }
+
+    impl GlobalFastWriter {
+        global_io_methods! {
+            GLOBAL_WRITER;
+            fn write[T: Display](value: T);
+            fn writedebug[T: Debug + ?Sized](value: &T);
+            fn writedebugline[T: Debug + ?Sized](value: &T);
+            fn writeline[T: Display](value: T);
+            fn newline();
+            fn writelist[T: Display](values: &[T]);
+            fn writelist_sep[T: Display](values: &[T], separator: &str);
+            fn writelist2[T: Display, R: AsRef<[T]>](values: &[R]);
+            fn writelist2_sep[T: Display, R: AsRef<[T]>](values: &[R], separator: &str);
+            fn writeiter[I: IntoIterator<Item = T>, T: Display](iter: I);
+            fn writeiter_sep[I: IntoIterator<Item = T>, T: Display](iter: I, separator: &str);
+            fn flush();
+        }
+    }
+
+    // グローバルにアクセスできる変数
+    #[allow(non_upper_case_globals)]
+    pub static fs: GlobalFastScanner = GlobalFastScanner;
+
+    #[allow(non_upper_case_globals)]
+    pub static out: GlobalFastWriter = GlobalFastWriter;
+
+    const INTERACTIVE: bool = false; // インタラクティブ問題ならtrue
+}

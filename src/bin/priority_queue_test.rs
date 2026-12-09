@@ -86,6 +86,12 @@ fn test() {
     //     return b.cmp(a);
     // });
 
+    // これは (i64, i64, i64)で比較してみる場合
+    // let mut pq = PriorityQueue::<(i64, i64, i64), _>::new(|a, b| {
+    //     // 1番目の値が小さい要素を優先する。
+    //     a.0.cmp(&b.0)
+    // });
+
     pq.push(5);
     pq.push(1);
     pq.push(10);

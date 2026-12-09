@@ -79,6 +79,24 @@ const L1018: i64 = 1_000_000_000_000_000_000_i64;
 const IINF: i32 = (1_i32 << 29) - 1;
 const LINF: i64 = (1_i64 << 61) - 1;
 const UINF: usize = (1_usize << 61) - 1;
+const KINBO4: [(usize, usize); 4] = [(!0, 0), (0, 1), (1, 0), (0, !0)];
+const KINBO8: [(usize, usize); 8] = [(!0, 0), (!0, 1), (0, 1), (1, 1), (1, 0), (1, !0), (0, !0), (!0, !0)];
+
+// 1回の呼び出しにつき1回だけバッファを借り、処理は既存の実装に任せる。
+// 型引数や定数引数がある場合は、メソッド名の後ろの [ ] に書く。
+macro_rules! global_io_methods {
+    ($storage:ident; $(
+        fn $method:ident $([ $($generic:tt)* ])?
+            ($($arg:ident: $arg_type:ty),*) $(-> $result:ty)?;
+    )*) => {
+        $(
+            #[inline]
+            pub fn $method $(< $($generic)* >)? (&self $(, $arg: $arg_type)*) $(-> $result)? {
+                $storage.with_borrow_mut(|buffer| buffer.$method($($arg),*))
+            }
+        )*
+    };
+}
 
 // ======================================================================================
 // ======================================================================================
@@ -108,6 +126,7 @@ pub mod lazy_segment_tree_monoid;
 pub mod longest_increasing_subsequence;
 pub mod lower_bound;
 pub mod matrix;
+pub mod maximum_flow;
 pub mod mod_division;
 pub mod modint;
 pub mod monoid_group_abelian;
@@ -115,7 +134,9 @@ pub mod permutation_combination;
 pub mod prime_factorize;
 pub mod priority_queue;
 pub mod red_black_multi_set;
+pub mod red_black_multi_set_fast;
 pub mod red_black_sorted_map;
+pub mod red_black_sorted_map_fast;
 pub mod rerooting_zenhouigi_dp;
 pub mod rolling_hash;
 pub mod run_length_encode;
