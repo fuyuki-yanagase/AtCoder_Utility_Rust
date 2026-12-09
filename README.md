@@ -40,6 +40,8 @@ cargo run --bin _rust_import --locked -- --check
 
 `use utility_rust::in_out::global_io::{fs, out};` を追加すると、標準入出力を同じスレッド内の関数で共有できます。`in_out_import.rs` をコピペした場合は `use global_io::{fs, out};` と書きます。
 
+`fs` と `out` はグローバルの静的変数です。これらが見えるスコープでは、同じ名前をローカル変数や引数に使わないでください。
+
 ```rust
 use utility_rust::in_out::global_io::{fs, out};
 

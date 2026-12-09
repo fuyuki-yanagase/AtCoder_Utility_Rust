@@ -490,12 +490,12 @@ impl DynamicBitNode {
     }
 
     #[inline]
-    fn collect(&self, out: &mut Vec<bool>) {
+    fn collect(&self, bits: &mut Vec<bool>) {
         if let (Some(left), Some(right)) = (&self.left, &self.right) {
-            left.collect(out);
-            right.collect(out);
+            left.collect(bits);
+            right.collect(bits);
         } else {
-            out.extend((0..self.len).map(|i| (self.word >> i) & 1 != 0));
+            bits.extend((0..self.len).map(|i| (self.word >> i) & 1 != 0));
         }
     }
 }
